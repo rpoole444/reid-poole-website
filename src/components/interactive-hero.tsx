@@ -1,11 +1,30 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
+
+const valves = [0, 1, 2];
+const notePattern = [
+  { frequency: 392, valves: [0, 2] },
+  { frequency: 466.16, valves: [1] },
+  { frequency: 523.25, valves: [] },
+  { frequency: 587.33, valves: [0] },
+];
+
+function getAudioContext() {
+  const AudioContextConstructor =
+    window.AudioContext ||
+    (window as Window & { webkitAudioContext?: typeof AudioContext })
+      .webkitAudioContext;
+
+  return AudioContextConstructor ? new AudioContextConstructor() : null;
+}
 
 export function InteractiveHero() {
-  const sceneRef = useRef<HTMLDivElement>(null);
+  const sceneRef = useRef<HTMLButtonElement>(null);
+  const audioRef = useRef<AudioContext | null>(null);
+  const [noteIndex, setNoteIndex] = useState(0);
 
-  function handlePointerMove(event: React.PointerEvent<HTMLDivElement>) {
+  function handlePointerMove(event: React.PointerEvent<HTMLButtonElement>) {
     const bounds = event.currentTarget.getBoundingClientRect();
     const x = (event.clientX - bounds.left) / bounds.width - 0.5;
     const y = (event.clientY - bounds.top) / bounds.height - 0.5;
@@ -14,125 +33,204 @@ export function InteractiveHero() {
     sceneRef.current?.style.setProperty("--pointer-y", `${y * -11}deg`);
   }
 
+  function playTrumpetNote() {
+    const audio = audioRef.current || getAudioContext();
+    if (!audio) {
+      return;
+    }
+
+    audioRef.current = audio;
+    void audio.resume();
+
+    const selectedNote = notePattern[noteIndex % notePattern.length];
+    const now = audio.currentTime;
+    const gain = audio.createGain();
+    const filter = audio.createBiquadFilter();
+    const compressor = audio.createDynamicsCompressor();
+
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(1250, now);
+    filter.Q.setValueAtTime(3.2, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.2, now + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.07, now + 0.18);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+
+    [0, 1].forEach((voice) => {
+      const oscillator = audio.createOscillator();
+      oscillator.type = voice === 0 ? "sawtooth" : "triangle";
+      oscillator.frequency.setValueAtTime(
+        selectedNote.frequency * (voice === 0 ? 1 : 2.01),
+        now,
+      );
+      oscillator.detune.setValueAtTime(voice === 0 ? -8 : 4, now);
+      oscillator.frequency.exponentialRampToValueAtTime(
+        selectedNote.frequency * (voice === 0 ? 1.015 : 2.03),
+        now + 0.12,
+      );
+      oscillator.connect(filter);
+      oscillator.start(now);
+      oscillator.stop(now + 0.52);
+    });
+
+    filter.connect(gain);
+    gain.connect(compressor);
+    compressor.connect(audio.destination);
+
+    setNoteIndex((current) => current + 1);
+  }
+
+  const hasPlayed = noteIndex > 0;
+  const activeValves = hasPlayed
+    ? notePattern[(noteIndex - 1) % notePattern.length].valves
+    : [];
+
   return (
-    <div
-      className="visual-stage"
+    <button
+      className={`visual-stage${hasPlayed ? " has-played" : ""}`}
       ref={sceneRef}
+      type="button"
+      onClick={playTrumpetNote}
       onPointerMove={handlePointerMove}
       onPointerLeave={() => {
         sceneRef.current?.style.setProperty("--pointer-x", "0deg");
         sceneRef.current?.style.setProperty("--pointer-y", "0deg");
       }}
-      aria-hidden="true"
+      aria-label="Play an animated trumpet note"
     >
-      <div className="orbit orbit-one" />
-      <div className="orbit orbit-two" />
-      <div className="orbit orbit-three" />
-      <svg className="instrument" viewBox="0 0 840 360" role="presentation">
+      <span className="orbit orbit-one" aria-hidden="true" />
+      <span className="orbit orbit-two" aria-hidden="true" />
+      <span className="orbit orbit-three" aria-hidden="true" />
+      <svg className="instrument" viewBox="0 0 900 390" role="presentation">
         <defs>
           <linearGradient id="brass-body" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#fff2b3" />
-            <stop offset="0.2" stopColor="#e9bd62" />
-            <stop offset="0.5" stopColor="#8b4b22" />
-            <stop offset="0.76" stopColor="#dca44b" />
-            <stop offset="1" stopColor="#6d3518" />
+            <stop offset="0" stopColor="#fff5ba" />
+            <stop offset="0.18" stopColor="#f4c968" />
+            <stop offset="0.45" stopColor="#a85d29" />
+            <stop offset="0.72" stopColor="#e3a84d" />
+            <stop offset="1" stopColor="#6e3418" />
           </linearGradient>
           <linearGradient id="brass-horizontal" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor="#75401e" />
-            <stop offset="0.35" stopColor="#e6b65a" />
-            <stop offset="0.62" stopColor="#fff0a5" />
-            <stop offset="1" stopColor="#743b1b" />
+            <stop offset="0" stopColor="#603017" />
+            <stop offset="0.18" stopColor="#c97932" />
+            <stop offset="0.48" stopColor="#fff0a7" />
+            <stop offset="0.72" stopColor="#d8953f" />
+            <stop offset="1" stopColor="#633119" />
           </linearGradient>
           <linearGradient id="bell-flare" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor="#8b4a20" />
-            <stop offset="0.38" stopColor="#e9b85b" />
-            <stop offset="0.68" stopColor="#ffeda0" />
-            <stop offset="1" stopColor="#a95e28" />
+            <stop offset="0" stopColor="#7a3c1b" />
+            <stop offset="0.28" stopColor="#dc9440" />
+            <stop offset="0.58" stopColor="#fff2a8" />
+            <stop offset="0.8" stopColor="#d17e32" />
+            <stop offset="1" stopColor="#743519" />
           </linearGradient>
-          <radialGradient id="bell-face" cx="38%" cy="42%" r="72%">
-            <stop offset="0" stopColor="#241109" />
-            <stop offset="0.5" stopColor="#653118" />
-            <stop offset="0.78" stopColor="#d6953e" />
-            <stop offset="1" stopColor="#ffe99a" />
+          <radialGradient id="bell-face" cx="41%" cy="44%" r="76%">
+            <stop offset="0" stopColor="#170b06" />
+            <stop offset="0.35" stopColor="#3a1a0d" />
+            <stop offset="0.62" stopColor="#8d461f" />
+            <stop offset="0.86" stopColor="#edae4f" />
+            <stop offset="1" stopColor="#fff2a8" />
           </radialGradient>
-          <filter id="brass-shadow" x="-20%" y="-30%" width="150%" height="180%">
+          <radialGradient id="bell-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stopColor="#fff2a8" stopOpacity="0.95" />
+            <stop offset="0.52" stopColor="#d5ab5f" stopOpacity="0.35" />
+            <stop offset="1" stopColor="#d5ab5f" stopOpacity="0" />
+          </radialGradient>
+          <filter id="brass-shadow" x="-20%" y="-35%" width="155%" height="190%">
             <feDropShadow
-              dx="15"
-              dy="20"
-              stdDeviation="13"
+              dx="16"
+              dy="22"
+              stdDeviation="14"
               floodColor="#000"
               floodOpacity="0.48"
             />
+          </filter>
+          <filter id="brass-glow" x="-35%" y="-35%" width="170%" height="170%">
+            <feGaussianBlur stdDeviation="5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
           </filter>
         </defs>
 
         <g className="trumpet" filter="url(#brass-shadow)">
           <path
             className="trumpet-tube trumpet-leadpipe"
-            d="M104 160 H302 C320 160 330 172 330 190"
+            d="M96 161 H292 C318 161 330 176 330 198"
           />
           <path
-            className="trumpet-tube trumpet-bell-pipe"
-            d="M300 216 H570 C601 216 621 206 642 188"
+            className="trumpet-tube trumpet-upper-loop"
+            d="M288 161 H225 C194 161 178 180 178 208 V238 C178 267 195 285 226 285 H348"
           />
           <path
-            className="trumpet-tube trumpet-main-slide"
-            d="M312 164 H248 C218 164 203 181 203 209 V238 C203 266 219 282 248 282 H335"
+            className="trumpet-tube trumpet-lower-pipe"
+            d="M300 224 H590 C622 224 646 209 669 187"
+          />
+          <path
+            className="trumpet-tube trumpet-bell-tail"
+            d="M505 183 C558 184 602 181 643 159"
           />
 
           <g className="trumpet-valves">
-            {[0, 1, 2].map((valve) => {
-              const x = 330 + valve * 54;
+            {valves.map((valve) => {
+              const x = 330 + valve * 58;
+              const isActive = activeValves.includes(valve);
 
               return (
-                <g key={x}>
+                <g
+                  className={`trumpet-valve${isActive ? " is-active" : ""}`}
+                  key={x}
+                >
                   <rect
                     x={x}
-                    y="132"
-                    width="36"
-                    height="116"
-                    rx="7"
+                    y="126"
+                    width="38"
+                    height="126"
+                    rx="8"
                     fill="url(#brass-body)"
-                    stroke="#f2ca72"
+                    stroke="#f3ce78"
                     strokeWidth="2.5"
+                  />
+                  <path
+                    d={`M${x + 8} 143 H${x + 30}`}
+                    stroke="#fff4b8"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    opacity="0.72"
                   />
                   <rect
                     x={x + 6}
-                    y="113"
-                    width="24"
-                    height="24"
-                    rx="4"
+                    y="108"
+                    width="26"
+                    height="25"
+                    rx="5"
                     fill="url(#brass-horizontal)"
+                    stroke="#f8d986"
+                    strokeWidth="1.5"
                   />
                   <path
-                    d={`M${x + 18} 114 V88`}
+                    d={`M${x + 19} 109 V82`}
                     stroke="url(#brass-body)"
                     strokeWidth="8"
                     strokeLinecap="round"
                   />
                   <ellipse
-                    cx={x + 18}
-                    cy="83"
-                    rx="20"
-                    ry="7"
+                    cx={x + 19}
+                    cy="76"
+                    rx="22"
+                    ry="7.5"
                     fill="url(#brass-horizontal)"
-                    stroke="#ffe89a"
-                    strokeWidth="1.5"
+                    stroke="#fff0a7"
+                    strokeWidth="1.6"
                   />
                   <rect
                     x={x - 2}
-                    y="242"
-                    width="40"
+                    y="247"
+                    width="42"
                     height="11"
                     rx="5"
                     fill="url(#brass-horizontal)"
-                  />
-                  <path
-                    d={`M${x + 8} 145 H${x + 28}`}
-                    stroke="#fff2ad"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    opacity="0.68"
                   />
                 </g>
               );
@@ -140,136 +238,175 @@ export function InteractiveHero() {
           </g>
 
           <path
-            className="trumpet-tube trumpet-valve-slide"
-            d="M366 230 V273 C366 290 377 299 394 299 H407 C424 299 435 290 435 273 V230"
+            className="trumpet-tube trumpet-first-slide"
+            d="M369 235 V279 C369 297 382 308 400 308 H414 C432 308 445 297 445 279 V235"
           />
           <path
             className="trumpet-tube trumpet-third-slide"
-            d="M474 231 V266 C474 282 485 291 502 291 H528 C545 291 556 281 556 265 V226"
+            d="M491 235 V271 C491 289 504 300 523 300 H554 C573 300 586 288 586 269 V226"
           />
-
           <path
-            d="M318 177 H508"
-            stroke="#ffe99b"
-            strokeWidth="4"
+            className="trumpet-brace"
+            d="M318 183 H531"
+            stroke="#fff1a8"
+            strokeWidth="4.5"
             strokeLinecap="round"
-            opacity="0.68"
+            opacity="0.62"
           />
           <path
-            d="M320 216 H542"
-            stroke="#6d3619"
+            className="trumpet-brace"
+            d="M314 224 H560"
+            stroke="#5f2c15"
             strokeWidth="5"
             strokeLinecap="round"
           />
+
           <rect
-            x="313"
-            y="174"
-            width="14"
-            height="47"
-            rx="6"
+            x="307"
+            y="178"
+            width="16"
+            height="51"
+            rx="7"
             fill="url(#brass-body)"
           />
           <path
-            d="M316 175 C301 151 279 149 266 165"
+            d="M308 181 C293 154 268 151 254 169"
             fill="none"
             stroke="url(#brass-body)"
-            strokeWidth="7"
+            strokeWidth="8"
             strokeLinecap="round"
           />
           <circle
-            cx="267"
-            cy="164"
-            r="8"
+            cx="252"
+            cy="169"
+            r="9"
             fill="none"
-            stroke="#e8b65b"
+            stroke="#edbd62"
             strokeWidth="4"
           />
 
           <path
-            d="M548 190 C590 184 625 164 667 126 C689 106 710 91 734 80 L734 280 C707 266 685 250 664 231 C624 197 590 184 548 181 Z"
+            className="bell-throat"
+            d="M574 194 C618 186 654 164 695 126 C722 101 752 83 787 73 L787 317 C750 304 719 283 692 259 C652 224 616 202 574 194 Z"
             fill="url(#bell-flare)"
-            stroke="#f2c76c"
-            strokeWidth="3"
+            stroke="#f6cf79"
+            strokeWidth="3.2"
           />
           <ellipse
-            cx="738"
-            cy="180"
-            rx="37"
-            ry="108"
+            className="bell-glow"
+            cx="796"
+            cy="195"
+            rx="78"
+            ry="134"
+            fill="url(#bell-glow)"
+            opacity="0.35"
+          />
+          <ellipse
+            className="bell-rim"
+            cx="790"
+            cy="195"
+            rx="45"
+            ry="121"
             fill="url(#bell-face)"
-            stroke="#f6d17a"
-            strokeWidth="6"
+            stroke="#f7d783"
+            strokeWidth="7"
           />
           <ellipse
-            cx="733"
-            cy="180"
-            rx="16"
-            ry="72"
-            fill="#2b140b"
-            opacity="0.88"
+            cx="785"
+            cy="195"
+            rx="19"
+            ry="80"
+            fill="#1f0e08"
+            opacity="0.9"
           />
           <path
-            d="M575 188 C622 173 670 126 714 98"
+            d="M601 190 C652 174 710 116 768 91"
             fill="none"
-            stroke="#fff1aa"
-            strokeWidth="4"
+            stroke="#fff2ad"
+            strokeWidth="4.5"
             strokeLinecap="round"
             opacity="0.5"
           />
+          <path
+            d="M623 223 C674 242 724 285 768 303"
+            fill="none"
+            stroke="#673017"
+            strokeWidth="4"
+            strokeLinecap="round"
+            opacity="0.48"
+          />
 
           <path
-            d="M104 160 H76"
+            d="M96 161 H70"
             stroke="url(#brass-body)"
             strokeWidth="13"
             strokeLinecap="round"
           />
           <path
-            d="M76 160 H50"
+            d="M70 161 H45"
             stroke="url(#brass-horizontal)"
             strokeWidth="8"
             strokeLinecap="round"
           />
           <path
-            d="M50 160 H35"
+            d="M45 161 H30"
             stroke="#edc36d"
             strokeWidth="4"
             strokeLinecap="round"
           />
           <path
-            d="M22 149 H35 V171 H22 C29 165 29 155 22 149 Z"
+            d="M16 149 H30 V173 H16 C24 166 24 156 16 149 Z"
             fill="url(#brass-horizontal)"
             stroke="#f0cb77"
             strokeWidth="2"
           />
 
           <path
-            d="M309 270 H331"
+            d="M297 275 H324"
             stroke="#edbd62"
             strokeWidth="7"
             strokeLinecap="round"
           />
           <circle
-            cx="301"
-            cy="270"
+            cx="288"
+            cy="275"
             r="8"
             fill="none"
             stroke="#e5ad52"
             strokeWidth="4"
           />
           <path
-            d="M512 263 H540"
+            d="M543 267 H574"
             stroke="#edbd62"
             strokeWidth="7"
             strokeLinecap="round"
           />
         </g>
+
+        {hasPlayed && (
+          <g
+            className="sound-bursts"
+            filter="url(#brass-glow)"
+            aria-hidden="true"
+            key={`bursts-${noteIndex}`}
+          >
+            <path className="burst burst-one" d="M830 143 C858 124 877 102 890 75" />
+            <path className="burst burst-two" d="M846 194 H894" />
+            <path className="burst burst-three" d="M830 246 C858 266 877 289 890 317" />
+          </g>
+        )}
       </svg>
-      <div className="sound-wave wave-one" />
-      <div className="sound-wave wave-two" />
-      <div className="sound-wave wave-three" />
-      <span className="spark spark-one" />
-      <span className="spark spark-two" />
-      <span className="spark spark-three" />
-    </div>
+      {hasPlayed && (
+        <span key={`effects-${noteIndex}`} aria-hidden="true">
+          <span className="sound-wave wave-one" />
+          <span className="sound-wave wave-two" />
+          <span className="sound-wave wave-three" />
+          <span className="spark spark-one" />
+          <span className="spark spark-two" />
+          <span className="spark spark-three" />
+        </span>
+      )}
+      <span className="hero-hint">Tap the horn</span>
+    </button>
   );
 }

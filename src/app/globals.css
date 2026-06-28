@@ -317,13 +317,37 @@ h1 span {
   --pointer-x: 0deg;
   --pointer-y: 0deg;
   aspect-ratio: 1;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  display: block;
+  font: inherit;
   max-width: 650px;
+  padding: 0;
   perspective: 900px;
   position: relative;
   transform: rotateX(var(--pointer-y)) rotateY(var(--pointer-x));
   transition: transform 180ms ease-out;
   width: 100%;
   z-index: 1;
+}
+
+.visual-stage:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 12px;
+}
+
+.visual-stage::before {
+  background:
+    radial-gradient(circle at 64% 47%, rgba(213, 171, 95, 0.18), transparent 32%),
+    radial-gradient(circle at 48% 52%, rgba(201, 109, 63, 0.15), transparent 46%);
+  border-radius: 50%;
+  content: "";
+  filter: blur(4px);
+  inset: 7%;
+  position: absolute;
+  transform: translateZ(-40px);
 }
 
 .orbit {
@@ -373,12 +397,27 @@ h1 span {
 
 .instrument {
   height: auto;
-  left: 47%;
+  left: 48%;
+  pointer-events: none;
   position: absolute;
   top: 50%;
-  transform: translate(-48%, -50%) rotate(-5deg);
+  transform: translate(-49%, -50%) rotate(-5deg) scale(1.02);
   transform-origin: center;
-  width: 91%;
+  transition:
+    filter 180ms ease,
+    transform 180ms ease;
+  width: 96%;
+}
+
+.visual-stage:hover .instrument,
+.visual-stage:focus-visible .instrument {
+  filter: saturate(1.08) brightness(1.08);
+  transform: translate(-49%, -50%) rotate(-4deg) scale(1.045);
+}
+
+.visual-stage.has-played .instrument {
+  filter: saturate(1.18) brightness(1.14);
+  transform: translate(-49%, -50%) rotate(-3.2deg) scale(1.06);
 }
 
 .trumpet-tube {
@@ -403,15 +442,77 @@ h1 span {
   stroke-width: 17;
 }
 
+.trumpet-upper-loop,
+.trumpet-first-slide,
+.trumpet-third-slide {
+  stroke-width: 11;
+}
+
+.trumpet-lower-pipe,
+.trumpet-bell-tail {
+  stroke-width: 17;
+}
+
+.trumpet-valve {
+  transform-box: fill-box;
+  transform-origin: center top;
+  transition: transform 120ms ease;
+}
+
+.trumpet-valve.is-active {
+  transform: translateY(9px);
+}
+
+.bell-glow,
+.sound-bursts,
+.sound-wave,
+.spark {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.visual-stage:hover .bell-glow,
+.visual-stage:focus-visible .bell-glow {
+  opacity: 0.5;
+}
+
+.visual-stage.has-played .bell-glow {
+  animation: bell-glow 520ms ease-out;
+}
+
+.sound-bursts path {
+  fill: none;
+  stroke: var(--gold);
+  stroke-linecap: round;
+  stroke-width: 5;
+}
+
+.burst-one {
+  animation: burst 520ms ease-out;
+}
+
+.burst-two {
+  animation: burst 520ms ease-out 60ms;
+}
+
+.burst-three {
+  animation: burst 520ms ease-out 120ms;
+}
+
 .sound-wave {
   border: 1px solid rgba(201, 109, 63, 0.45);
   border-left-color: transparent;
   border-radius: 50%;
   height: 20%;
+  opacity: 0.48;
   position: absolute;
   right: -3%;
   top: 40%;
   width: 20%;
+}
+
+.sound-wave {
+  animation: horn-wave 560ms ease-out;
 }
 
 .wave-two {
@@ -419,6 +520,7 @@ h1 span {
   right: -10%;
   top: 33%;
   width: 34%;
+  animation-delay: 80ms;
 }
 
 .wave-three {
@@ -426,20 +528,123 @@ h1 span {
   right: -17%;
   top: 26%;
   width: 48%;
+  animation-delay: 160ms;
 }
 
 .spark {
-  background: var(--copper);
-  border-radius: 50%;
-  box-shadow: 0 0 16px var(--copper);
-  height: 5px;
+  background: var(--gold);
+  border-radius: 999px;
+  box-shadow: 0 0 18px var(--gold);
+  height: 6px;
   position: absolute;
-  width: 5px;
+  right: 5%;
+  top: 37%;
+  width: 24px;
 }
 
-.spark-one { left: 18%; top: 22%; }
-.spark-two { right: 13%; top: 22%; }
-.spark-three { bottom: 15%; left: 31%; }
+.spark-two {
+  right: -1%;
+  top: 50%;
+  width: 34px;
+}
+
+.spark-three {
+  right: 5%;
+  top: 64%;
+  width: 24px;
+}
+
+.spark-one {
+  animation: spark 520ms ease-out;
+}
+
+.spark-two {
+  animation: spark 520ms ease-out 70ms;
+}
+
+.spark-three {
+  animation: spark 520ms ease-out 140ms;
+}
+
+.hero-hint {
+  background: rgba(18, 16, 14, 0.68);
+  border: 1px solid rgba(213, 171, 95, 0.32);
+  border-radius: 999px;
+  bottom: 15%;
+  color: rgba(238, 233, 223, 0.72);
+  font-size: 10px;
+  font-weight: 700;
+  left: 50%;
+  letter-spacing: 0.12em;
+  padding: 9px 13px;
+  position: absolute;
+  text-transform: uppercase;
+  transform: translateX(-50%);
+  transition:
+    color 180ms ease,
+    opacity 180ms ease,
+    transform 180ms ease;
+}
+
+.visual-stage:hover .hero-hint,
+.visual-stage:focus-visible .hero-hint,
+.visual-stage.has-played .hero-hint {
+  color: var(--gold);
+  transform: translateX(-50%) translateY(-3px);
+}
+
+@keyframes horn-wave {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.72);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.28);
+  }
+}
+
+@keyframes spark {
+  0% {
+    opacity: 0;
+    transform: translateX(-12px) scaleX(0.3);
+  }
+  32% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(34px) scaleX(1);
+  }
+}
+
+@keyframes burst {
+  0% {
+    opacity: 0;
+    stroke-dasharray: 0 90;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    stroke-dasharray: 90 0;
+  }
+}
+
+@keyframes bell-glow {
+  0% {
+    opacity: 0.25;
+    transform: scale(0.92);
+  }
+  45% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
 
 .statement {
   background: var(--paper);
