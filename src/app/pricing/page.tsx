@@ -4,6 +4,13 @@ export const metadata = {
   title: "Band Pricing",
   description:
     "Estimated pricing for Reid Poole Music small groups, party bands, jazz ensembles, brass bands, weddings, festivals, and private events.",
+  openGraph: {
+    title: "Band Pricing | Reid Poole",
+    description:
+      "Estimated pricing for small groups, full bands, brass bands, weddings, festivals, and private events.",
+    url: "/pricing",
+    images: ["/images/photos/event-band.jpg"],
+  },
 };
 
 const fullBandRows = [

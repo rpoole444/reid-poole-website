@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { GigSchedule } from "@/components/gig-schedule";
@@ -41,6 +42,19 @@ const featuredProjects = featuredProjectNames.flatMap((title) => {
   const project = projects.find((candidate) => candidate.title === title);
   return project ? [project] : [];
 });
+
+export const metadata: Metadata = {
+  title: "Reid Poole | Music, Events & Innovation",
+  description:
+    "Live music, lessons, artist development, and music technology from Colorado Springs musician and bandleader Reid Poole.",
+  openGraph: {
+    title: "Reid Poole | Music, Events & Innovation",
+    description:
+      "Live music, artist development, education, and technology built with creative purpose.",
+    url: "/",
+    images: ["/images/photos/blue-hour-brass.jpg"],
+  },
+};
 
 export default function Home() {
   return (

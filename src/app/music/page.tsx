@@ -6,16 +6,39 @@ import {
 } from "@/components/media-gallery";
 
 const musicProjects = [
-  ["New Orleans Big Beat", "New Orleans spirit, assembled in Colorado."],
-  ["Dinosaurchestra", "Eclectic traditional jazz with wit and teeth."],
-  ["Reid Poole & The Night Owls", "Late-night swing and timeless songs."],
-  ["Reid Poole Quintet", "Modern jazz, improvisation, and original voices."],
+  {
+    title: "New Orleans Big Beat",
+    description: "New Orleans spirit, assembled in Colorado.",
+    href: "https://www.youtube.com/playlist?list=PLPld8-NBbGLs",
+  },
+  {
+    title: "Dinosaurchestra",
+    description: "Eclectic traditional jazz with wit and teeth.",
+    href: "https://dinosaurchestra.bandcamp.com/music",
+  },
+  {
+    title: "Reid Poole & The Night Owls",
+    description: "Late-night swing and timeless songs.",
+    href: "/pricing#full-band",
+  },
+  {
+    title: "Reid Poole Quintet",
+    description: "Modern jazz, improvisation, and original voices.",
+    href: "/pricing#full-band",
+  },
 ];
 
 export const metadata = {
   title: "Music",
   description:
     "Listen to and explore the musical projects of trumpeter and bandleader Reid Poole.",
+  openGraph: {
+    title: "Music | Reid Poole",
+    description:
+      "Selected recordings, videos, and musical projects from trumpeter and bandleader Reid Poole.",
+    url: "/music",
+    images: ["/images/photos/dba-band.jpg"],
+  },
 };
 
 export default function MusicPage() {
@@ -32,18 +55,18 @@ export default function MusicPage() {
           See the complete project roster <span aria-hidden="true">↗</span>
         </Link>
         <div className="music-list">
-          {musicProjects.map(([title, description], index) => (
-            <a
-              href="https://dinosaurchestra.bandcamp.com/"
-              target="_blank"
-              rel="noreferrer"
-              key={title}
+          {musicProjects.map((project, index) => (
+            <Link
+              href={project.href}
+              target={project.href.startsWith("http") ? "_blank" : undefined}
+              rel={project.href.startsWith("http") ? "noreferrer" : undefined}
+              key={project.title}
             >
               <span>0{index + 1}</span>
-              <h2>{title}</h2>
-              <p>{description}</p>
+              <h2>{project.title}</h2>
+              <p>{project.description}</p>
               <b aria-hidden="true">↗</b>
-            </a>
+            </Link>
           ))}
         </div>
         <RecordingLibrary />

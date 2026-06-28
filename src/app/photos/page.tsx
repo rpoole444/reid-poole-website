@@ -4,6 +4,13 @@ export const metadata = {
   title: "Photos",
   description:
     "Performance, portrait, and behind-the-scenes photography of musician and bandleader Reid Poole.",
+  openGraph: {
+    title: "Photos | Reid Poole",
+    description:
+      "Performance, portrait, and behind-the-scenes photography of Reid Poole.",
+    url: "/photos",
+    images: ["/images/photos/downtown-portrait.jpg"],
+  },
 };
 
 export default function PhotosPage() {

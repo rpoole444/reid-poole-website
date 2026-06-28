@@ -6,6 +6,13 @@ export const metadata = {
   title: "Projects",
   description:
     "Explore Reid Poole's bands, recordings, music technology, radio, and Colorado music projects.",
+  openGraph: {
+    title: "Projects | Reid Poole",
+    description:
+      "Bands, recordings, music technology, radio, and Colorado music projects from Reid Poole.",
+    url: "/projects",
+    images: ["/images/photos/gigboss-convention.jpg"],
+  },
 };
 
 export default function ProjectsPage() {

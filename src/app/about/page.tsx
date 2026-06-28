@@ -5,6 +5,13 @@ export const metadata = {
   title: "About",
   description:
     "Meet Reid Poole, a Colorado Springs musician, bandleader, educator, and technologist shaped by the New Orleans music community.",
+  openGraph: {
+    title: "About Reid Poole",
+    description:
+      "A musician, bandleader, educator, and technologist shaped by New Orleans and based in Colorado Springs.",
+    url: "/about",
+    images: ["/images/photos/littleman-performance.jpg"],
+  },
 };
 
 export default function AboutPage() {

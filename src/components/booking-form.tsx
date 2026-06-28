@@ -15,36 +15,54 @@ const serviceOptions = [
 ];
 
 export function BookingForm({ defaultService = "" }: { defaultService?: string }) {
-  const [submitted, setSubmitted] = useState(false);
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
+    "idle",
+  );
+  const [errorMessage, setErrorMessage] = useState("");
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const service = String(data.get("service") || "New inquiry");
-    const name = String(data.get("name") || "");
-    const lines = [
-      `Name: ${name}`,
-      `Email: ${data.get("email") || ""}`,
-      `Phone: ${data.get("phone") || "Not provided"}`,
-      `Service: ${service}`,
-      `Preferred date: ${data.get("date") || "Flexible / not provided"}`,
-      `Location: ${data.get("location") || "Not provided"}`,
-      `Guest count: ${data.get("guests") || "Not provided"}`,
-      `Budget: ${data.get("budget") || "Not provided"}`,
-      `How they found Reid: ${data.get("referral") || "Not provided"}`,
-      "",
-      "Project details:",
-      String(data.get("details") || ""),
-    ];
+    const form = event.currentTarget;
+    const data = Object.fromEntries(new FormData(form));
+    setStatus("sending");
+    setErrorMessage("");
 
-    const subject = encodeURIComponent(`${service} inquiry from ${name}`);
-    const body = encodeURIComponent(lines.join("\n"));
-    setSubmitted(true);
-    window.location.href = `mailto:poole.reid@gmail.com?subject=${subject}&body=${body}`;
+    try {
+      const response = await fetch("/api/booking", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      const result = (await response.json()) as { error?: string };
+
+      if (!response.ok) {
+        throw new Error(result.error || "Your inquiry could not be sent.");
+      }
+
+      form.reset();
+      setStatus("sent");
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Your inquiry could not be sent. Please try again.",
+      );
+      setStatus("error");
+    }
   }
 
   return (
     <form className="booking-form" onSubmit={handleSubmit}>
+      <div className="booking-form-trap" aria-hidden="true">
+        <label htmlFor="website">Website</label>
+        <input
+          id="website"
+          name="website"
+          type="text"
+          autoComplete="off"
+          tabIndex={-1}
+        />
+      </div>
       <div className="form-field form-field-wide">
         <label htmlFor="service">What can I help with?</label>
         <select id="service" name="service" required defaultValue={defaultService}>
@@ -113,18 +131,28 @@ export function BookingForm({ defaultService = "" }: { defaultService?: string }
       </div>
 
       <div className="form-submit form-field-wide">
-        <button className="button button-primary" type="submit">
-          Prepare inquiry <span aria-hidden="true">↗</span>
+        <button
+          className="button button-primary"
+          type="submit"
+          disabled={status === "sending"}
+        >
+          {status === "sending" ? "Sending..." : "Send inquiry"}{" "}
+          <span aria-hidden="true">↗</span>
         </button>
         <p>
-          This opens your email app with the details filled in. Nothing is sent
-          until you review and send it.
+          This sends your inquiry directly to Reid. You&apos;ll receive a
+          confirmation email for your records.
         </p>
       </div>
-      {submitted && (
-        <p className="form-status form-field-wide" role="status">
-          Your email app should open now. If it does not, email{" "}
-          <a href="mailto:poole.reid@gmail.com">poole.reid@gmail.com</a>.
+      {status === "sent" && (
+        <p className="form-status form-status-success form-field-wide" role="status">
+          Thanks. Your inquiry was sent successfully, and a confirmation email
+          is on its way.
+        </p>
+      )}
+      {status === "error" && (
+        <p className="form-status form-status-error form-field-wide" role="alert">
+          {errorMessage}
         </p>
       )}
     </form>

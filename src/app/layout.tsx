@@ -17,7 +17,74 @@ export const metadata: Metadata = {
     url: "https://www.reidpoole.com",
     siteName: "Reid Poole",
     type: "website",
+    images: ["/images/photos/blue-hour-brass.jpg"],
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Reid Poole | Music, Events & Innovation",
+    description:
+      "Live music, artist development, education, and technology built with creative purpose.",
+    images: ["/images/photos/blue-hour-brass.jpg"],
+  },
+};
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://www.reidpoole.com/#website",
+      name: "Reid Poole",
+      url: "https://www.reidpoole.com",
+    },
+    {
+      "@type": "Person",
+      "@id": "https://www.reidpoole.com/#reid-poole",
+      name: "Reid Poole",
+      url: "https://www.reidpoole.com",
+      image: "https://www.reidpoole.com/images/photos/littleman-performance.jpg",
+      jobTitle: [
+        "Musician",
+        "Bandleader",
+        "Music Educator",
+        "Music Technologist",
+      ],
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Colorado Springs",
+        addressRegion: "CO",
+        addressCountry: "US",
+      },
+      sameAs: [
+        "https://www.instagram.com/reid_poole_music/",
+        "https://www.youtube.com/user/rpoole444/featured",
+        "https://www.facebook.com/reidpoolemusic",
+      ],
+      knowsAbout: [
+        "Jazz trumpet",
+        "New Orleans brass band music",
+        "Live event music",
+        "Music education",
+        "Music technology",
+      ],
+    },
+    {
+      "@type": "MusicGroup",
+      "@id": "https://www.reidpoole.com/#poole-and-the-gang",
+      name: "Poole and the Gang",
+      url: "https://www.reidpoole.com/pricing#full-band",
+      image:
+        "https://www.reidpoole.com/images/projects/poole-and-the-gang/horizontal-wordmark.jpg",
+      genre: ["Jazz", "Funk", "Soul", "New Orleans music"],
+      founder: { "@id": "https://www.reidpoole.com/#reid-poole" },
+      areaServed: ["Colorado Springs", "Colorado", "United States"],
+      subjectOf: {
+        "@type": "WebPage",
+        name: "Live upcoming show schedule",
+        url: "https://app.alpinegrooveguide.com/artists/poole-and-the-gang",
+      },
+    },
+  ],
 };
 
 export default function RootLayout({
@@ -28,6 +95,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        />
         <SiteHeader />
         {children}
       </body>
