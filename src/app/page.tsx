@@ -4,6 +4,9 @@ import Link from "next/link";
 import { GigSchedule } from "@/components/gig-schedule";
 import { InteractiveHero } from "@/components/interactive-hero";
 import { projects } from "@/data/projects";
+import { getGigEventJsonLd, serializeJsonLd } from "@/lib/gig-events";
+
+export const revalidate = 3600;
 
 const services = [
   {
@@ -56,9 +59,19 @@ export const metadata: Metadata = {
   },
 };
 
-export default function Home() {
+export default async function Home() {
+  const gigEventJsonLd = await getGigEventJsonLd();
+
   return (
     <main>
+      {gigEventJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: serializeJsonLd(gigEventJsonLd),
+          }}
+        />
+      )}
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-copy">
           <p className="eyebrow">Musician · Bandleader · Educator · Builder</p>
