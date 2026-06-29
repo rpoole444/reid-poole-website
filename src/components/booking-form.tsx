@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { track } from "@vercel/analytics";
 
 const serviceOptions = [
   "Live performance",
@@ -39,9 +40,20 @@ export function BookingForm({ defaultService = "" }: { defaultService?: string }
         throw new Error(result.error || "Your inquiry could not be sent.");
       }
 
+      track("booking_inquiry_submitted", {
+        service: String(data.service || "unknown"),
+        budget: String(data.budget || "not provided"),
+        hasDate: Boolean(data.date),
+        hasLocation: Boolean(data.location),
+        hasPhone: Boolean(data.phone),
+      });
+
       form.reset();
       setStatus("sent");
     } catch (error) {
+      track("booking_inquiry_failed", {
+        service: String(data.service || "unknown"),
+      });
       setErrorMessage(
         error instanceof Error
           ? error.message

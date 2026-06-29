@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { TrackedAnchor, TrackedLink } from "@/components/tracked-link";
 
 export const metadata = {
   title: "Band Pricing",
@@ -71,9 +71,14 @@ export default function PricingPage() {
               Every event is different. These estimates are useful starting
               points, not hard rules.
             </p>
-            <Link className="button button-primary" href="/book?service=performance">
+            <TrackedLink
+              className="button button-primary"
+              href="/book?service=performance"
+              eventName="pricing_quote_clicked"
+              eventProperties={{ location: "pricing_hero" }}
+            >
               Request a quote <span aria-hidden="true">↗</span>
-            </Link>
+            </TrackedLink>
           </div>
         </header>
 
@@ -191,12 +196,22 @@ export default function PricingPage() {
           <p className="section-label">Let&apos;s talk</p>
           <h2>Bring the date, place, vision, and budget. We&apos;ll build the lineup.</h2>
           <div>
-            <Link className="button button-primary" href="/book?service=performance">
+            <TrackedLink
+              className="button button-primary"
+              href="/book?service=performance"
+              eventName="pricing_quote_clicked"
+              eventProperties={{ location: "pricing_cta" }}
+            >
               Start a band inquiry <span aria-hidden="true">↗</span>
-            </Link>
-            <a className="text-link" href="mailto:poole.reid@gmail.com">
+            </TrackedLink>
+            <TrackedAnchor
+              className="text-link"
+              href="mailto:poole.reid@gmail.com"
+              eventName="pricing_email_clicked"
+              eventProperties={{ location: "pricing_cta" }}
+            >
               Email Reid directly <span aria-hidden="true">↗</span>
-            </a>
+            </TrackedAnchor>
           </div>
         </section>
       </article>
