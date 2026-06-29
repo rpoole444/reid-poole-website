@@ -3,11 +3,27 @@
 import { useRef, useState } from "react";
 
 const valves = [0, 1, 2];
-const notePattern = [
-  { frequency: 392, valves: [0, 2] },
-  { frequency: 466.16, valves: [1] },
-  { frequency: 523.25, valves: [] },
-  { frequency: 587.33, valves: [0] },
+
+type TrumpetNote = {
+  frequency: number;
+  valves: number[];
+  duration: number;
+  attack?: number;
+  bend?: number;
+  volume?: number;
+};
+
+const westEndIntroMotif: TrumpetNote[] = [
+  { frequency: 523.25, valves: [], duration: 0.22, bend: 0.96 },
+  { frequency: 659.25, valves: [0, 1], duration: 0.18, bend: 0.98 },
+  { frequency: 783.99, valves: [], duration: 0.2, volume: 0.18 },
+  { frequency: 1046.5, valves: [], duration: 0.34, volume: 0.16 },
+  { frequency: 932.33, valves: [0], duration: 0.18, bend: 1.02 },
+  { frequency: 783.99, valves: [], duration: 0.18 },
+  { frequency: 698.46, valves: [0], duration: 0.2, bend: 0.97 },
+  { frequency: 659.25, valves: [0, 1], duration: 0.24 },
+  { frequency: 587.33, valves: [0], duration: 0.18 },
+  { frequency: 523.25, valves: [], duration: 0.42, bend: 1.04, volume: 0.2 },
 ];
 
 function getAudioContext() {
@@ -17,6 +33,51 @@ function getAudioContext() {
       .webkitAudioContext;
 
   return AudioContextConstructor ? new AudioContextConstructor() : null;
+}
+
+function playTrumpetTone(
+  audio: AudioContext,
+  note: TrumpetNote,
+  startTime: number,
+) {
+  const duration = note.duration;
+  const attack = note.attack || 0.018;
+  const releaseStart = Math.max(attack + 0.04, duration * 0.62);
+  const gain = audio.createGain();
+  const filter = audio.createBiquadFilter();
+  const compressor = audio.createDynamicsCompressor();
+  const bend = note.bend || 1.015;
+  const peakVolume = note.volume || 0.22;
+
+  filter.type = "bandpass";
+  filter.frequency.setValueAtTime(1350, startTime);
+  filter.frequency.exponentialRampToValueAtTime(2200, startTime + duration);
+  filter.Q.setValueAtTime(4.2, startTime);
+  gain.gain.setValueAtTime(0.0001, startTime);
+  gain.gain.exponentialRampToValueAtTime(peakVolume, startTime + attack);
+  gain.gain.exponentialRampToValueAtTime(peakVolume * 0.42, startTime + releaseStart);
+  gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+  [0, 1, 2].forEach((voice) => {
+    const oscillator = audio.createOscillator();
+    oscillator.type = voice === 0 ? "sawtooth" : voice === 1 ? "triangle" : "square";
+    oscillator.frequency.setValueAtTime(
+      note.frequency * (voice === 0 ? 1 : voice === 1 ? 2.01 : 0.5),
+      startTime,
+    );
+    oscillator.detune.setValueAtTime(voice === 0 ? -7 : voice === 1 ? 5 : 2, startTime);
+    oscillator.frequency.exponentialRampToValueAtTime(
+      note.frequency * (voice === 0 ? bend : voice === 1 ? 2.02 : 0.505),
+      startTime + Math.min(0.14, duration * 0.7),
+    );
+    oscillator.connect(filter);
+    oscillator.start(startTime);
+    oscillator.stop(startTime + duration + 0.03);
+  });
+
+  filter.connect(gain);
+  gain.connect(compressor);
+  compressor.connect(audio.destination);
 }
 
 export function InteractiveHero() {
@@ -42,47 +103,17 @@ export function InteractiveHero() {
     audioRef.current = audio;
     void audio.resume();
 
-    const selectedNote = notePattern[noteIndex % notePattern.length];
+    const selectedNote = westEndIntroMotif[noteIndex % westEndIntroMotif.length];
     const now = audio.currentTime;
-    const gain = audio.createGain();
-    const filter = audio.createBiquadFilter();
-    const compressor = audio.createDynamicsCompressor();
 
-    filter.type = "bandpass";
-    filter.frequency.setValueAtTime(1250, now);
-    filter.Q.setValueAtTime(3.2, now);
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.2, now + 0.025);
-    gain.gain.exponentialRampToValueAtTime(0.07, now + 0.18);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
-
-    [0, 1].forEach((voice) => {
-      const oscillator = audio.createOscillator();
-      oscillator.type = voice === 0 ? "sawtooth" : "triangle";
-      oscillator.frequency.setValueAtTime(
-        selectedNote.frequency * (voice === 0 ? 1 : 2.01),
-        now,
-      );
-      oscillator.detune.setValueAtTime(voice === 0 ? -8 : 4, now);
-      oscillator.frequency.exponentialRampToValueAtTime(
-        selectedNote.frequency * (voice === 0 ? 1.015 : 2.03),
-        now + 0.12,
-      );
-      oscillator.connect(filter);
-      oscillator.start(now);
-      oscillator.stop(now + 0.52);
-    });
-
-    filter.connect(gain);
-    gain.connect(compressor);
-    compressor.connect(audio.destination);
+    playTrumpetTone(audio, selectedNote, now);
 
     setNoteIndex((current) => current + 1);
   }
 
   const hasPlayed = noteIndex > 0;
   const activeValves = hasPlayed
-    ? notePattern[(noteIndex - 1) % notePattern.length].valves
+    ? westEndIntroMotif[(noteIndex - 1) % westEndIntroMotif.length].valves
     : [];
 
   return (
@@ -96,7 +127,7 @@ export function InteractiveHero() {
         sceneRef.current?.style.setProperty("--pointer-x", "0deg");
         sceneRef.current?.style.setProperty("--pointer-y", "0deg");
       }}
-      aria-label="Play an animated trumpet note"
+      aria-label="Play the next West End Blues inspired trumpet note"
     >
       <span className="orbit orbit-one" aria-hidden="true" />
       <span className="orbit orbit-two" aria-hidden="true" />
@@ -406,7 +437,7 @@ export function InteractiveHero() {
           <span className="spark spark-three" />
         </span>
       )}
-      <span className="hero-hint">Tap the horn</span>
+      <span className="hero-hint">Tap the cadenza</span>
     </button>
   );
 }
