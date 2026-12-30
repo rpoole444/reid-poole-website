@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 
-const baseUrl = "https://www.reidpoole.com";
+import { SITE_URL } from "@/lib/seo";
+import { eventServices } from "@/data/event-services";
 
 const routes = [
   "",
@@ -13,13 +14,11 @@ const routes = [
   "/bands/poole-and-the-gang",
   "/bands/night-owls",
   "/bands/quintet",
+  ...eventServices.map(service => `/live-music/${service.slug}`),
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return routes.map((route) => ({
-    url: `${baseUrl}${route}`,
-    lastModified: new Date(),
-    changeFrequency: route === "" ? "weekly" : "monthly",
-    priority: route === "" ? 1 : 0.8,
+    url: `${SITE_URL}${route || "/"}`,
   }));
 }

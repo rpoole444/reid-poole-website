@@ -1,18 +1,13 @@
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { BookingForm } from "@/components/booking-form";
 
-export const metadata = {
-  title: "Book Reid",
-  description:
-    "Request live music, lessons, artist mentorship, event direction, or music technology services from Reid Poole.",
-  openGraph: {
-    title: "Book Reid Poole",
-    description:
-      "Request live music, lessons, artist mentorship, event direction, or music technology services from Reid Poole.",
-    url: "/book",
-    images: ["/images/photos/event-band.jpg"],
-  },
-};
+export const metadata = pageMetadata({
+  path: "/book",
+  title: "Hire Live Music in Colorado Springs",
+  description: "Request band availability and a custom quote for a Colorado wedding, corporate party, festival, concert or private event. Contact Reid Poole.",
+  image: "/images/photos/event-band.jpg",
+});
 
 const serviceDefaults: Record<string, string> = {
   performance: "Live performance",

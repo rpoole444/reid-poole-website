@@ -5,14 +5,17 @@ import { GigSchedule } from "@/components/gig-schedule";
 import { LazyPlayer } from "@/components/lazy-player";
 import { bandcampEmbedUrl } from "@/components/media-gallery";
 import { projects } from "@/data/projects";
+import { eventServices } from "@/data/event-services";
+import { pageMetadata } from "@/lib/seo";
+import { TrackedLink } from "@/components/tracked-link";
 
 export const revalidate = 300;
-export const metadata: Metadata = {
-  title: { absolute: "Reid Poole | Colorado Live Music & Bands" },
-  description: "Colorado Springs trumpeter, vocalist and bandleader. Original New Orleans funk, R&B, brass and swing for concerts, festivals, weddings and celebrations.",
-  alternates: { canonical: "/" },
-  openGraph: { title: "Reid Poole | Colorado Live Music & Bands", url: "/", images: ["/images/photos/closeup-performance.jpg"] },
-};
+export const metadata: Metadata = pageMetadata({
+  path: "/",
+  title: "Colorado Springs Live Music, Wedding & Event Bands",
+  description: "Hire Colorado Springs live music for weddings, corporate events, concerts and festivals. Reid Poole brings authentic New Orleans funk, swing, jazz and brass to Colorado.",
+  image: "/images/photos/event-band.jpg",
+});
 
 export default function Home() {
   return (
@@ -20,10 +23,10 @@ export default function Home() {
       <section className="hero booking-hero" aria-labelledby="hero-title">
         <div className="hero-copy">
           <p className="eyebrow">Colorado Springs · New Orleans roots</p>
-          <h1 id="hero-title">Reid Poole<span>Live music with soul.</span></h1>
-          <p className="hero-intro">Trumpeter, vocalist and bandleader. Original funk and R&B, New Orleans brass, and timeless swing for stages, festivals and unforgettable celebrations.</p>
+          <h1 id="hero-title">Reid Poole<span>Colorado live music with soul.</span></h1>
+          <p className="hero-intro">Trumpeter, vocalist and bandleader. Book original funk and R&B, New Orleans brass, jazz and swing for weddings, corporate events, festivals and unforgettable Colorado celebrations.</p>
           <div className="hero-actions">
-            <Link className="button button-primary" href="/book?service=performance">Book live music ↗</Link>
+            <TrackedLink className="button button-primary" href="/book?service=performance" eventName="booking_cta_clicked" eventProperties={{source:"home",location:"hero"}}>Book live music ↗</TrackedLink>
             <Link className="text-link" href="#listen">Hear the music ↓</Link>
           </div>
           <p className="hero-credentials">New Orleans bandstands · Glenn Miller Orchestra alum · Based in Colorado</p>
@@ -56,11 +59,9 @@ export default function Home() {
       </section>
 
       <section className="booking-paths" id="booking">
-        <p className="section-label">Make it happen</p><h2>What are you planning?</h2>
+        <p className="section-label">Book Colorado live music</p><h2>What are you planning?</h2><p className="booking-path-intro">Based in Colorado Springs, serving Manitou, Pueblo, Denver, the Front Range and Colorado mountain communities. Let’s find the right band for your event.</p>
         <div className="booking-path-grid">
-          <article><h3>Venues & festivals</h3><p>Original funk, swing, brass and concert sets. Flexible lineups for the room, audience and budget.</p><Link href="/book?service=performance" className="button button-primary">Ask about dates ↗</Link></article>
-          <article><h3>Weddings & celebrations</h3><p>From a cocktail-hour trio to a dance floor or a New Orleans-style second line.</p><Link href="/book?service=wedding" className="button button-primary">Plan your celebration ↗</Link><Link className="text-link dark-link" href="/pricing">View estimated pricing</Link></article>
-          <article><h3>Private & corporate events</h3><p>Live music shaped around the occasion, with a clear quote and professional communication.</p><Link href="/book?service=private" className="button button-primary">Request a quote ↗</Link></article>
+          {eventServices.map(service => <article key={service.slug}><h3>{service.short}</h3><p>{service.summary}</p><Link href={`/live-music/${service.slug}`} className="button button-primary">Explore {service.short.toLowerCase()} ↗</Link></article>)}
         </div>
       </section>
       <section className="statement" id="about"><p className="section-label">Meet Reid</p><h2>New Orleans experience. Colorado roots.</h2><div className="statement-detail"><p>After more than a decade working in New Orleans, I returned to Colorado to make original music, lead great bands and teach the next generation.</p><Link className="text-link dark-link" href="/about">Read my story ↗</Link></div></section>

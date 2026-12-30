@@ -1,17 +1,12 @@
+import { pageMetadata } from "@/lib/seo";
 import { PhotoLibrary } from "@/components/media-gallery";
 
-export const metadata = {
-  title: "Photos",
-  description:
-    "Performance, portrait, and behind-the-scenes photography of musician and bandleader Reid Poole.",
-  openGraph: {
-    title: "Photos | Reid Poole",
-    description:
-      "Performance, portrait, and behind-the-scenes photography of Reid Poole.",
-    url: "/photos",
-    images: ["/images/photos/downtown-portrait.jpg"],
-  },
-};
+export const metadata = pageMetadata({
+  path: "/photos",
+  title: "Live Music Photos & Press Images",
+  description: "Explore Reid Poole’s performance and press photos from New Orleans and Colorado, including trumpet, jazz, brass band and live event music.",
+  image: "/images/photos/downtown-portrait.jpg",
+});
 
 export default function PhotosPage() {
   return (

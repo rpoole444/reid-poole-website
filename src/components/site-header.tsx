@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 const navigation = [
-  { label: "Home", href: "/" },
+  { label: "Events", href: "/#booking" },
   { label: "Bands", href: "/#bands" },
   { label: "Shows", href: "/#shows" },
   { label: "Music", href: "/music" },

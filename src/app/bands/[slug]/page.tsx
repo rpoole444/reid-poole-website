@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -15,7 +16,7 @@ export async function generateMetadata({params}: {params: Promise<{slug:string}>
  const {slug} = await params;
  const band = bands.find(b=>b.slug === slug);
  if (!band) return {};
- return {title: band.project.title, description: band.project.description, alternates: {canonical: `/bands/${band.slug}`}, openGraph: {images:[band.project.image]}};
+ return pageMetadata({path: `/bands/${band.slug}`, title: `${band.project.title} – Colorado Live Band`, description: band.project.description + " Available for Colorado concerts and events. Hear Reid’s music and inquire about dates.", image: band.project.image});
 }
 export default async function BandPage({params}: {params: Promise<{slug:string}>}) {
  const {slug} = await params;

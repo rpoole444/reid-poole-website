@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import {
   PhotoLibrary,
@@ -29,18 +30,12 @@ const musicProjects = [
   },
 ];
 
-export const metadata = {
-  title: "Music",
-  description:
-    "Listen to and explore the musical projects of trumpeter and bandleader Reid Poole.",
-  openGraph: {
-    title: "Music | Reid Poole",
-    description:
-      "Selected recordings, videos, and musical projects from trumpeter and bandleader Reid Poole.",
-    url: "/music",
-    images: ["/images/photos/dba-band.jpg"],
-  },
-};
+export const metadata = pageMetadata({
+  path: "/music",
+  title: "Live Music, Recordings & Videos",
+  description: "Listen to musician Reid Poole’s archive of New Orleans funk, brass band, swing and jazz recordings and performances. Find the right Colorado event band.",
+  image: "/images/photos/dba-band.jpg",
+});
 
 export default function MusicPage() {
   return (

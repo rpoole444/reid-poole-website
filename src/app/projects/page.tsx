@@ -1,19 +1,14 @@
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { projects } from "@/data/projects";
 
-export const metadata = {
-  title: "Projects",
-  description:
-    "Explore Reid Poole's bands, recordings, music technology, radio, and Colorado music projects.",
-  openGraph: {
-    title: "Projects | Reid Poole",
-    description:
-      "Bands, recordings, music technology, radio, and Colorado music projects from Reid Poole.",
-    url: "/projects",
-    images: ["/images/photos/gigboss-convention.jpg"],
-  },
-};
+export const metadata = pageMetadata({
+  path: "/projects",
+  title: "Bands, Music Projects & Collaborations",
+  description: "Explore Reid Poole’s Colorado bands, New Orleans recordings, originals, music technology and community projects.",
+  image: "/images/photos/gigboss-convention.jpg",
+});
 
 export default function ProjectsPage() {
   return (
