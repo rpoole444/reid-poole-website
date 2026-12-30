@@ -19,6 +19,7 @@ const serviceDefaults: Record<string, string> = {
   lessons: "Private lessons",
   technology: "Music technology",
   wedding: "Wedding music",
+  private: "Corporate or private event",
 };
 
 const trustSignals = [
@@ -59,9 +60,11 @@ const faqs = [
 export default async function BookPage({
   searchParams,
 }: {
-  searchParams: Promise<{ service?: string | string[] }>;
+  searchParams: Promise<{ service?: string | string[]; band?: string | string[] }>;
 }) {
-  const requestedService = (await searchParams).service;
+  const params = await searchParams;
+  const requestedService = params.service;
+  const band = typeof params.band === "string" ? ({ "poole-and-the-gang": "Poole & The Gang", "night-owls": "Reid Poole & The Night Owls", quintet: "Reid Poole Quintet" } as Record<string,string>)[params.band] : undefined;
   const serviceKey = Array.isArray(requestedService)
     ? requestedService[0]
     : requestedService;
@@ -73,7 +76,7 @@ export default async function BookPage({
         <div className="booking-intro">
           <div>
             <p className="eyebrow">Start a conversation</p>
-            <h1>Tell me what you&apos;re building.</h1>
+            <h1>Let&apos;s book some live music.</h1>
           </div>
           <div className="booking-aside">
             <p>
@@ -102,7 +105,7 @@ export default async function BookPage({
             </Link>
           </div>
         </div>
-        <BookingForm defaultService={defaultService} />
+        <BookingForm defaultService={defaultService} band={band} />
         <section className="booking-next-steps" aria-labelledby="booking-next-steps-title">
           <div>
             <p className="section-label">What happens next</p>

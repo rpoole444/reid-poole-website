@@ -2,225 +2,69 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { GigSchedule } from "@/components/gig-schedule";
-import { InteractiveHero } from "@/components/interactive-hero";
+import { LazyPlayer } from "@/components/lazy-player";
+import { bandcampEmbedUrl } from "@/components/media-gallery";
 import { projects } from "@/data/projects";
-import { getGigEventJsonLd, serializeJsonLd } from "@/lib/gig-events";
 
-export const revalidate = 3600;
-
-const services = [
-  {
-    number: "01",
-    title: "Live music",
-    description:
-      "New Orleans-rooted jazz, brass, swing, and custom ensembles for rooms that deserve more than background music.",
-    link: "Explore bands & pricing",
-    href: "/pricing",
-  },
-  {
-    number: "02",
-    title: "Lessons & mentorship",
-    description:
-      "Teaching from elementary music and beginning band through high school ensembles, college performance, and music-industry studies.",
-    link: "Study with Reid",
-    href: "/book?service=lessons",
-  },
-  {
-    number: "03",
-    title: "Music technology",
-    description:
-      "Websites, apps, and thoughtful digital systems built by a working musician who understands the actual problem.",
-    link: "Build something useful",
-    href: "/book?service=technology",
-  },
-];
-
-const featuredProjectNames = [
-  "Poole and the Gang",
-  "Human Frequency",
-  "Reid Poole & The Night Owls",
-];
-
-const featuredProjects = featuredProjectNames.flatMap((title) => {
-  const project = projects.find((candidate) => candidate.title === title);
-  return project ? [project] : [];
-});
-
+export const revalidate = 300;
 export const metadata: Metadata = {
-  title: "Reid Poole | Music, Events & Innovation",
-  description:
-    "Live music, lessons, artist development, and music technology from Colorado Springs musician and bandleader Reid Poole.",
-  openGraph: {
-    title: "Reid Poole | Music, Events & Innovation",
-    description:
-      "Live music, artist development, education, and technology built with creative purpose.",
-    url: "/",
-    images: ["/images/photos/blue-hour-brass.jpg"],
-  },
+  title: { absolute: "Reid Poole | Colorado Live Music & Bands" },
+  description: "Colorado Springs trumpeter, vocalist and bandleader. Original New Orleans funk, R&B, brass and swing for concerts, festivals, weddings and celebrations.",
+  alternates: { canonical: "/" },
+  openGraph: { title: "Reid Poole | Colorado Live Music & Bands", url: "/", images: ["/images/photos/closeup-performance.jpg"] },
 };
 
-export default async function Home() {
-  const gigEventJsonLd = await getGigEventJsonLd();
-
+export default function Home() {
   return (
-    <main>
-      {gigEventJsonLd && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: serializeJsonLd(gigEventJsonLd),
-          }}
-        />
-      )}
-      <section className="hero" aria-labelledby="hero-title">
+    <main className="booking-first">
+      <section className="hero booking-hero" aria-labelledby="hero-title">
         <div className="hero-copy">
-          <p className="eyebrow">Musician · Bandleader · Educator · Builder</p>
-          <h1 id="hero-title">
-            Music with
-            <span>forward motion.</span>
-          </h1>
-          <p className="hero-intro">
-            Reid Poole brings New Orleans soul, an educator&apos;s ear,
-            Colorado energy, and a technologist&apos;s mind to performances,
-            students, artists, and ambitious creative ideas.
-          </p>
+          <p className="eyebrow">Colorado Springs · New Orleans roots</p>
+          <h1 id="hero-title">Reid Poole<span>Live music with soul.</span></h1>
+          <p className="hero-intro">Trumpeter, vocalist and bandleader. Original funk and R&B, New Orleans brass, and timeless swing for stages, festivals and unforgettable celebrations.</p>
           <div className="hero-actions">
-            <Link className="button button-primary" href="/pricing">
-              Explore live music <span aria-hidden="true">↗</span>
-            </Link>
-            <Link className="text-link" href="#work">
-              See selected work <span aria-hidden="true">↓</span>
-            </Link>
+            <Link className="button button-primary" href="/book?service=performance">Book live music ↗</Link>
+            <Link className="text-link" href="#listen">Hear the music ↓</Link>
           </div>
+          <p className="hero-credentials">New Orleans bandstands · Glenn Miller Orchestra alum · Based in Colorado</p>
         </div>
-        <InteractiveHero />
-        <div className="hero-note">
-          <span>Based in</span>
-          Colorado Springs
-          <br />
-          Available worldwide
-        </div>
+        <figure className="booking-hero-photo">
+          <Image src="/images/photos/closeup-performance.webp" alt="Reid Poole performing trumpet" fill priority unoptimized sizes="(max-width: 760px) 90vw, 45vw" />
+          <figcaption>On the bandstand.</figcaption>
+        </figure>
       </section>
 
-      <figure className="home-photo">
-        <Image
-          src="/images/photos/blue-hour-brass.jpg"
-          alt="Reid Poole playing trumpet with a brass band at blue hour"
-          fill
-          priority
-          sizes="100vw"
-        />
-        <figcaption>Live music belongs in the middle of things.</figcaption>
-      </figure>
+      <section className="listen-section" id="listen">
+        <div className="section-heading"><div><p className="section-label">Listen & watch</p><h2>Hear the groove.</h2></div><Link className="text-link" href="/music">Explore the music archive ↗</Link></div>
+        <div className="listen-grid">
+          <article><LazyPlayer src="https://www.youtube-nocookie.com/embed/MqynNzRBlU4" title="Live New Orleans groove" video /><h3>Live performance</h3><p>Reid on the bandstand • archival video</p></article>
+          <article><LazyPlayer src={bandcampEmbedUrl("4251663932", "2615630888")} title="New Orleans Run" /><h3>New Orleans Run</h3><p>Original music • Dinosaurchestra recording</p></article>
+          <article><LazyPlayer src="https://www.youtube-nocookie.com/embed/XB38EFv4hYg" title="Dance for Daddy" video /><h3>Dance for Daddy</h3><p>Hi-Fi Swingtet • archival swing performance</p></article>
+        </div>
+      </section>
 
       <GigSchedule />
 
-      <section className="statement" id="about">
-        <p className="section-label">A wider practice</p>
-        <h2>
-          Twenty years on stage taught me how to listen, lead, improvise, and
-          make the whole room feel <em>alive.</em>
-        </h2>
-        <div className="statement-detail">
-          <p>
-            I apply that same instinct everywhere: assembling the right band,
-            helping an artist find their next move, or building technology that
-            gets out of the way and lets creative work happen.
-          </p>
-          <Link className="text-link dark-link" href="/about">
-            More about Reid <span aria-hidden="true">↗</span>
-          </Link>
+      <section className="work" id="bands">
+        <div className="section-heading work-heading"><div><p className="section-label">Find your band</p><h2>Three ways to move a room.</h2></div><Link className="text-link" href="/projects">All projects ↗</Link></div>
+        <div className="band-grid">
+          {projects.slice(0,3).map(project => <article className="band-card" key={project.title}>
+            <Link href={project.href!} className="band-image"><Image src={project.image} alt={project.imageAlt} fill sizes="(max-width: 760px) 90vw, 30vw" /></Link>
+            <div><p className="section-label">{project.category}</p><h3>{project.title}</h3><p>{project.description}</p><Link className="text-link" href={project.href!}>Music, lineup & booking ↗</Link></div>
+          </article>)}
         </div>
       </section>
 
-      <section className="services" id="services">
-        <div className="section-heading">
-          <div>
-            <p className="section-label">Ways to work together</p>
-            <h2>Choose the kind of momentum you need.</h2>
-          </div>
-          <p className="services-intro">
-            Start with a clear path, then shape the details together. Live
-            music visitors can review estimated pricing before opening an
-            inquiry.
-          </p>
-        </div>
-        <div className="service-list">
-          {services.map((service) => (
-            <article className="service-card" key={service.title}>
-              <span className="service-number">{service.number}</span>
-              <h3>{service.title}</h3>
-              <p>{service.description}</p>
-              <Link href={service.href} aria-label={`${service.link}: ${service.title}`}>
-                {service.link} <span aria-hidden="true">↗</span>
-              </Link>
-            </article>
-          ))}
+      <section className="booking-paths" id="booking">
+        <p className="section-label">Make it happen</p><h2>What are you planning?</h2>
+        <div className="booking-path-grid">
+          <article><h3>Venues & festivals</h3><p>Original funk, swing, brass and concert sets. Flexible lineups for the room, audience and budget.</p><Link href="/book?service=performance" className="button button-primary">Ask about dates ↗</Link></article>
+          <article><h3>Weddings & celebrations</h3><p>From a cocktail-hour trio to a dance floor or a New Orleans-style second line.</p><Link href="/book?service=wedding" className="button button-primary">Plan your celebration ↗</Link><Link className="text-link dark-link" href="/pricing">View estimated pricing</Link></article>
+          <article><h3>Private & corporate events</h3><p>Live music shaped around the occasion, with a clear quote and professional communication.</p><Link href="/book?service=private" className="button button-primary">Request a quote ↗</Link></article>
         </div>
       </section>
-
-      <section className="work" id="work">
-        <div className="section-heading work-heading">
-          <div>
-            <p className="section-label">Selected work</p>
-            <h2>Built to be heard.</h2>
-          </div>
-          <Link className="text-link" href="/projects">
-            Explore all projects <span aria-hidden="true">↗</span>
-          </Link>
-        </div>
-        <div className="project-grid">
-          {featuredProjects.map((project, index) => (
-            <Link
-              className={`project project-${index + 1}`}
-              href={project.href || "/projects"}
-              key={project.title}
-              target={project.href?.startsWith("http") ? "_blank" : undefined}
-              rel={project.href?.startsWith("http") ? "noreferrer" : undefined}
-            >
-              <Image
-                src={project.image}
-                alt=""
-                fill
-                sizes="(max-width: 900px) 100vw, 33vw"
-                style={{ objectFit: project.imageFit || "cover" }}
-              />
-              <span className="project-meta">{project.category}</span>
-              <h3>{project.title}</h3>
-              <span className="project-arrow" aria-hidden="true">↗</span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="contact" id="contact">
-        <p className="section-label">Make something memorable</p>
-        <h2>Have a room to move, an artist to develop, or an idea to build?</h2>
-        <Link className="contact-link" href="/book">
-          Start your inquiry <span aria-hidden="true">↗</span>
-        </Link>
-      </section>
-
-      <footer>
-        <Link className="wordmark footer-mark" href="/">
-          <span aria-hidden="true">
-            <Image
-              src="/images/projects/poole-and-the-gang/monogram.jpg"
-              alt=""
-              fill
-              sizes="36px"
-            />
-          </span>
-          <strong>Reid Poole</strong>
-        </Link>
-        <p>Music · Events · Innovation</p>
-        <div>
-          <a href="https://www.instagram.com/reid_poole_music/">Instagram</a>
-          <a href="https://www.youtube.com/user/rpoole444/featured">YouTube</a>
-          <a href="https://www.facebook.com/reidpoolemusic">Facebook</a>
-        </div>
-        <small>© {new Date().getFullYear()} Reid Poole</small>
-      </footer>
+      <section className="statement" id="about"><p className="section-label">Meet Reid</p><h2>New Orleans experience. Colorado roots.</h2><div className="statement-detail"><p>After more than a decade working in New Orleans, I returned to Colorado to make original music, lead great bands and teach the next generation.</p><Link className="text-link dark-link" href="/about">Read my story ↗</Link></div></section>
+      <section className="other-work"><h2>Beyond the bandstand.</h2><p>Music education, mentorship and technology built by a working musician.</p><div><Link className="text-link" href="/book?service=lessons">Lessons & workshops ↗</Link><Link className="text-link" href="/projects">Technology & community projects ↗</Link></div></section>
     </main>
   );
 }

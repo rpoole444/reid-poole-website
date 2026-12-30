@@ -6,6 +6,7 @@ import {
 } from "@/components/media-gallery";
 
 const musicProjects = [
+  { title: "Poole & The Gang", description: "Original New Orleans funk and R&B.", href: "/bands/poole-and-the-gang" },
   {
     title: "New Orleans Big Beat",
     description: "New Orleans spirit, assembled in Colorado.",
@@ -19,12 +20,12 @@ const musicProjects = [
   {
     title: "Reid Poole & The Night Owls",
     description: "Late-night swing and timeless songs.",
-    href: "/pricing#full-band",
+    href: "/bands/night-owls",
   },
   {
     title: "Reid Poole Quintet",
     description: "Modern jazz, improvisation, and original voices.",
-    href: "/pricing#full-band",
+    href: "/bands/quintet",
   },
 ];
 

@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
+import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.reidpoole.com"),
   title: {
-    default: "Reid Poole | Music, Events & Innovation",
+    default: "Reid Poole | Colorado Live Music & Bands",
     template: "%s | Reid Poole",
   },
   description:
     "Colorado Springs musician, New Orleans-trained bandleader, music educator, and music technologist Reid Poole.",
   openGraph: {
-    title: "Reid Poole | Music, Events & Innovation",
+    title: "Reid Poole | Colorado Live Music & Bands",
     description:
       "Live music, artist development, education, and technology built with creative purpose.",
     url: "https://www.reidpoole.com",
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Reid Poole | Music, Events & Innovation",
+    title: "Reid Poole | Colorado Live Music & Bands",
     description:
       "Live music, artist development, education, and technology built with creative purpose.",
     images: ["/images/photos/blue-hour-brass.jpg"],
@@ -72,8 +73,8 @@ const structuredData = {
     {
       "@type": "MusicGroup",
       "@id": "https://www.reidpoole.com/#poole-and-the-gang",
-      name: "Poole and the Gang",
-      url: "https://www.reidpoole.com/pricing#full-band",
+      name: "Poole & The Gang",
+      url: "https://www.reidpoole.com/bands/poole-and-the-gang",
       image:
         "https://www.reidpoole.com/images/projects/poole-and-the-gang/horizontal-wordmark.jpg",
       genre: ["Jazz", "Funk", "Soul", "New Orleans music"],
@@ -102,6 +103,7 @@ export default function RootLayout({
         />
         <SiteHeader />
         {children}
+        <footer><Link className="wordmark footer-mark" href="/">Reid Poole</Link><p>Live music · Colorado</p><div><Link href="/book">Booking</Link><a href="https://www.instagram.com/reid_poole_music/">Instagram</a><a href="https://www.youtube.com/user/rpoole444/featured">YouTube</a><a href="https://www.facebook.com/reidpoolemusic">Facebook</a></div><small>© {new Date().getFullYear()} Reid Poole</small></footer>
         <Analytics />
       </body>
     </html>

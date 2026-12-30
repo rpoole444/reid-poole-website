@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
+import { LazyPlayer } from "@/components/lazy-player";
 import { photos, recordings, videos } from "@/data/media";
 
-function bandcampEmbedUrl(albumId: string, trackId?: string) {
+export function bandcampEmbedUrl(albumId: string, trackId?: string) {
   const track = trackId ? `/track=${trackId}` : "";
   return `https://bandcamp.com/EmbeddedPlayer/album=${albumId}/size=large/bgcol=1a1714/linkcol=d5ab5f/tracklist=false${track}/transparent=true/`;
 }
@@ -38,12 +39,7 @@ export function RecordingLibrary() {
                   className="recording-card"
                   key={`${recording.albumId}-${recording.trackId || "album"}`}
                 >
-                  <iframe
-                    src={bandcampEmbedUrl(recording.albumId, recording.trackId)}
-                    title={`${recording.title} by Dinosaurchestra`}
-                    loading="lazy"
-                    seamless
-                  />
+                  <LazyPlayer src={bandcampEmbedUrl(recording.albumId, recording.trackId)} title={`${recording.title} by Dinosaurchestra`} />
                   <div>
                     <h4>{recording.title}</h4>
                     <p>{recording.album} · Dinosaurchestra</p>
@@ -66,14 +62,7 @@ export function VideoLibrary() {
         {videos.map((video) => (
           <article key={video.youtubeId}>
             <div className="video-frame">
-              <iframe
-                src={`https://www.youtube-nocookie.com/embed/${video.youtubeId}`}
-                title={video.title}
-                loading="lazy"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-              />
+              <LazyPlayer src={`https://www.youtube-nocookie.com/embed/${video.youtubeId}`} title={video.title} video />
             </div>
             <span>{video.category}</span>
             <h3>{video.title}</h3>

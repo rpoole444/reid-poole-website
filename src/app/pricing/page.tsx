@@ -133,7 +133,7 @@ export default function PricingPage() {
                   private events, and summer concert series.
                 </p>
                 <p>
-                  Lineups may feature Poole and the Gang, Reid Poole and the
+                  Lineups may feature Poole & The Gang, Reid Poole and the
                   Night Owls, the Reid Poole Quintet, or a custom ensemble. A
                   $100 booking fee may apply to quartets and larger groups.
                 </p>

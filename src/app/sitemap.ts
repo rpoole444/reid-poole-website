@@ -10,6 +10,9 @@ const routes = [
   "/photos",
   "/pricing",
   "/projects",
+  "/bands/poole-and-the-gang",
+  "/bands/night-owls",
+  "/bands/quintet",
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

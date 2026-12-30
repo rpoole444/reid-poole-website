@@ -3,11 +3,11 @@ import Link from "next/link";
 
 const navigation = [
   { label: "Home", href: "/" },
+  { label: "Bands", href: "/#bands" },
+  { label: "Shows", href: "/#shows" },
+  { label: "Music", href: "/music" },
   { label: "About", href: "/about" },
   { label: "Projects", href: "/projects" },
-  { label: "Music", href: "/music" },
-  { label: "Photos", href: "/photos" },
-  { label: "Pricing", href: "/pricing" },
 ];
 
 export function SiteHeader() {
@@ -34,7 +34,7 @@ export function SiteHeader() {
       </nav>
 
       <Link className="header-cta" href="/book">
-        Book / inquire
+        Book music
       </Link>
 
       <details className="mobile-nav">
@@ -49,7 +49,7 @@ export function SiteHeader() {
             </Link>
           ))}
           <Link className="mobile-book-link" href="/book">
-            Book / inquire <span aria-hidden="true">↗</span>
+            Book music <span aria-hidden="true">↗</span>
           </Link>
         </nav>
       </details>
