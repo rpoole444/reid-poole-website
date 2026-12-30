@@ -1,259 +1,45 @@
-const ALPINE_ARTIST_URL =
-  "https://app.alpinegrooveguide.com/artists/poole-and-the-gang";
-const ALPINE_EVENT_URL =
-  "https://app.alpinegrooveguide.com/eventRouter";
-const SITE_URL = "https://www.reidpoole.com";
-const MOUNTAIN_TIME_ZONE = "America/Denver";
+const AGG = "https://app.alpinegrooveguide.com";
+const API = "https://api.alpinegrooveguide.com";
+const ZONE = "America/Denver";
+// This is Reid's existing public artist profile, not an authenticated/private feed.
+export const artistSlug = "poole-and-the-gang";
+export const artistUrl = `${AGG}/artists/${artistSlug}`;
+export type Gig = { id: number; title: string; date: string; time: string | null; venue: string; url: string };
+export type GigScheduleResult = { status: "ok" | "unavailable"; events: Gig[] };
 
-type AlpineEvent = {
-  id: number;
-  title: string;
-  description: string | null;
-  location: string | null;
-  date: string;
-  genre: string | null;
-  website_link: string | null;
-  venue_name: string | null;
-  address: string | null;
-  poster: string | null;
-  start_time: string | null;
-  end_time: string | null;
-  slug: string | null;
-  display_image_url: string | null;
-};
-
-type AlpineNextData = {
-  props?: {
-    pageProps?: {
-      artist?: {
-        events?: unknown;
-      };
-    };
-  };
-};
-
-type EventJsonLd = {
-  "@type": "MusicEvent";
-  "@id": string;
-  name: string;
-  url: string;
-  startDate: string;
-  endDate?: string;
-  image?: string[];
-  description?: string;
-  eventStatus: "https://schema.org/EventScheduled";
-  eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode";
-  location: {
-    "@type": "Place";
-    name: string;
-    address: string;
-  };
-  performer: {
-    "@id": string;
-  };
-  organizer: {
-    "@type": "Organization";
-    name: "Alpine Groove Guide";
-    url: "https://app.alpinegrooveguide.com";
-  };
-  offers?: {
-    "@type": "Offer";
-    url: string;
-    availability: "https://schema.org/InStock";
-  };
-};
-
-export type GigEventJsonLdGraph = {
-  "@context": "https://schema.org";
-  "@graph": EventJsonLd[];
-};
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
+export function mountainDay(now = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }
 
-function asString(value: unknown): string | null {
-  return typeof value === "string" && value.trim() ? value.trim() : null;
-}
-
-function asNumber(value: unknown): number | null {
-  return typeof value === "number" && Number.isFinite(value) ? value : null;
-}
-
-function normalizeEvent(value: unknown): AlpineEvent | null {
-  if (!isRecord(value)) {
-    return null;
+export function normalizeSchedule(data: unknown, today = mountainDay()): Gig[] {
+  if (!data || typeof data !== "object" || !("events" in data) || !Array.isArray(data.events)) throw new Error("Invalid schedule");
+  const unique = new Map<number, Gig>();
+  for (const event of data.events) {
+    if (!event || typeof event !== "object" || typeof event.id !== "number" || typeof event.title !== "string" || !event.title.trim() || typeof event.date !== "string" || !/^\d{4}-\d{2}-\d{2}/.test(event.date) || typeof event.slug !== "string" || !event.slug) continue;
+    const date = event.date.slice(0, 10);
+    if (date < today || event.status === "cancelled" || event.status === "canceled" || event.approved === false) continue;
+    const time = typeof event.start_time === "string" && /^([01]\d|2[0-3]):[0-5]\d/.test(event.start_time) ? event.start_time.slice(0, 5) : null;
+    unique.set(event.id, { id: event.id, title: event.title.trim(), date, time, venue: String(event.venue_name || event.location || "Venue details on AGG"), url: `${AGG}/eventRouter/${encodeURIComponent(event.slug)}` });
   }
-
-  const id = asNumber(value.id);
-  const title = asString(value.title);
-  const date = asString(value.date);
-
-  if (id === null || !title || !date) {
-    return null;
-  }
-
-  return {
-    id,
-    title,
-    date,
-    description: asString(value.description),
-    location: asString(value.location),
-    genre: asString(value.genre),
-    website_link: asString(value.website_link),
-    venue_name: asString(value.venue_name),
-    address: asString(value.address),
-    poster: asString(value.poster),
-    start_time: asString(value.start_time),
-    end_time: asString(value.end_time),
-    slug: asString(value.slug),
-    display_image_url: asString(value.display_image_url),
-  };
+  return [...unique.values()].sort((a,b) => a.date.localeCompare(b.date) || (a.time || "99").localeCompare(b.time || "99"));
 }
 
-function extractNextData(html: string): AlpineNextData | null {
-  const match = html.match(
-    /<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/,
-  );
-
-  if (!match?.[1]) {
-    return null;
-  }
-
+export async function getGigSchedule(): Promise<GigScheduleResult> {
   try {
-    return JSON.parse(match[1]) as AlpineNextData;
+    const response = await fetch(`${API}/api/artists/${artistSlug}/schedule?limit=12&mode=upcoming`, { next: { revalidate: 300 }, signal: AbortSignal.timeout(6000) });
+    if (!response.ok) throw new Error("Schedule unavailable");
+    return { status: "ok", events: normalizeSchedule(await response.json()) };
   } catch {
-    return null;
+    return { status: "unavailable", events: [] };
   }
 }
 
-function cleanDescription(markdown: string | null): string | undefined {
-  if (!markdown) {
-    return undefined;
-  }
-
-  return markdown
-    .replace(/\*\*(.*?)\*\*/g, "$1")
-    .replace(/[_#>`]/g, "")
-    .replace(/\[(.*?)\]\(.*?\)/g, "$1")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 500);
+export function displayDate(date: string) {
+  return new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(date + "T12:00:00Z"));
 }
 
-function getDatePart(date: string): string {
-  return date.slice(0, 10);
-}
-
-function normalizeTime(time: string | null): string {
-  return time?.slice(0, 8) || "19:00:00";
-}
-
-function getMountainOffset(datePart: string): string {
-  const dateAtNoonUtc = new Date(`${datePart}T12:00:00Z`);
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: MOUNTAIN_TIME_ZONE,
-    timeZoneName: "shortOffset",
-  }).formatToParts(dateAtNoonUtc);
-  const timeZoneName = parts.find((part) => part.type === "timeZoneName")?.value;
-  const match = timeZoneName?.match(/GMT([+-])(\d{1,2})(?::(\d{2}))?/);
-
-  if (!match) {
-    return "-07:00";
-  }
-
-  const [, sign, hour, minute = "00"] = match;
-  return `${sign}${hour.padStart(2, "0")}:${minute}`;
-}
-
-function toMountainDateTime(date: string, time: string | null): string {
-  const datePart = getDatePart(date);
-  return `${datePart}T${normalizeTime(time)}${getMountainOffset(datePart)}`;
-}
-
-function getEventUrl(event: AlpineEvent): string {
-  return event.slug ? `${ALPINE_EVENT_URL}/${event.slug}` : ALPINE_ARTIST_URL;
-}
-
-function toEventJsonLd(event: AlpineEvent): EventJsonLd {
-  const url = getEventUrl(event);
-  const address = event.address || event.location || "Colorado, USA";
-  const venueName = event.venue_name || event.location || "Live music venue";
-  const image = event.display_image_url || event.poster;
-  const description = cleanDescription(event.description);
-
-  return {
-    "@type": "MusicEvent",
-    "@id": `${SITE_URL}/#gig-${event.id}`,
-    name: event.title,
-    url,
-    startDate: toMountainDateTime(event.date, event.start_time),
-    ...(event.end_time
-      ? { endDate: toMountainDateTime(event.date, event.end_time) }
-      : {}),
-    ...(image ? { image: [image] } : {}),
-    ...(description ? { description } : {}),
-    eventStatus: "https://schema.org/EventScheduled",
-    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    location: {
-      "@type": "Place",
-      name: venueName,
-      address,
-    },
-    performer: {
-      "@id": `${SITE_URL}/#reid-poole`,
-    },
-    organizer: {
-      "@type": "Organization",
-      name: "Alpine Groove Guide",
-      url: "https://app.alpinegrooveguide.com",
-    },
-    ...(event.website_link
-      ? {
-          offers: {
-            "@type": "Offer",
-            url: event.website_link,
-            availability: "https://schema.org/InStock",
-          },
-        }
-      : {}),
-  };
-}
-
-export async function getGigEventJsonLd(): Promise<GigEventJsonLdGraph | null> {
-  try {
-    const response = await fetch(ALPINE_ARTIST_URL, {
-      next: { revalidate: 3600 },
-    });
-
-    if (!response.ok) {
-      return null;
-    }
-
-    const html = await response.text();
-    const nextData = extractNextData(html);
-    const events = nextData?.props?.pageProps?.artist?.events;
-
-    if (!Array.isArray(events)) {
-      return null;
-    }
-
-    const graph = events
-      .map(normalizeEvent)
-      .filter((event): event is AlpineEvent => event !== null)
-      .map(toEventJsonLd);
-
-    return graph.length
-      ? {
-          "@context": "https://schema.org",
-          "@graph": graph,
-        }
-      : null;
-  } catch {
-    return null;
-  }
-}
-
-export function serializeJsonLd(data: unknown): string {
-  return JSON.stringify(data).replace(/</g, "\\u003c");
+export function displayTime(time: string | null) {
+  if (!time) return "Time to be announced";
+  const [hour, minute] = time.split(":").map(Number);
+  return `${hour % 12 || 12}:${String(minute).padStart(2, "0")} ${hour < 12 ? "AM" : "PM"} MT`;
 }

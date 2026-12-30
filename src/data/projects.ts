@@ -12,14 +12,14 @@ export type Project = {
 
 export const projects: Project[] = [
   {
-    title: "Poole and the Gang",
+    title: "Poole & The Gang",
     category: "Band · Live events",
     description:
-      "Soulful, groovy, New Orleans-rooted live music for private events, celebrations, and audiences ready for a full-band experience.",
+      "Original New Orleans funk and R&B, second-line grooves, organ, trumpet and voice. Core trio or expanded five-piece.",
     image: "/images/projects/poole-and-the-gang/horizontal-wordmark.jpg",
-    imageAlt: "Poole and the Gang cream and orange horizontal wordmark on black",
-    href: "/pricing#full-band",
-    linkLabel: "See band pricing",
+    imageAlt: "Poole & The Gang cream and orange horizontal wordmark on black",
+    href: "/bands/poole-and-the-gang",
+    linkLabel: "Meet the band",
   },
   {
     title: "Reid Poole & The Night Owls",
@@ -28,8 +28,8 @@ export const projects: Project[] = [
       "A dance-driven band focused on the brass band music of New Orleans and the joyful swing tradition inspired by Louis Armstrong and King Oliver.",
     image: "/images/projects/night-owls.jpg",
     imageAlt: "Reid Poole and the Night Owls illustrated owl logo",
-    href: "/pricing#full-band",
-    linkLabel: "See band pricing",
+    href: "/bands/night-owls",
+    linkLabel: "Meet the band",
   },
   {
     title: "Reid Poole Quintet",
@@ -38,8 +38,8 @@ export const projects: Project[] = [
       "Modern jazz and modern music shaped by Reid's love of bebop, hard bop, New Orleans swing, contemporary jazz, and experimental sound.",
     image: "/images/photos/blue-stage-band.jpg",
     imageAlt: "Jazz quintet performing under blue stage lights",
-    href: "/pricing#full-band",
-    linkLabel: "See quintet pricing",
+    href: "/bands/quintet",
+    linkLabel: "Meet the band",
   },
   {
     title: "New Orleans Big Beat",

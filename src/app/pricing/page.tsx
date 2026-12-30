@@ -1,17 +1,12 @@
+import { pageMetadata } from "@/lib/seo";
 import { TrackedAnchor, TrackedLink } from "@/components/tracked-link";
 
-export const metadata = {
-  title: "Band Pricing",
-  description:
-    "Estimated pricing for Reid Poole Music small groups, party bands, jazz ensembles, brass bands, weddings, festivals, and private events.",
-  openGraph: {
-    title: "Band Pricing | Reid Poole",
-    description:
-      "Estimated pricing for small groups, full bands, brass bands, weddings, festivals, and private events.",
-    url: "/pricing",
-    images: ["/images/photos/event-band.jpg"],
-  },
-};
+export const metadata = pageMetadata({
+  path: "/pricing",
+  title: "Live Band Pricing & Booking Quotes",
+  description: "Estimate Colorado live music pricing for trios, full bands, brass bands, weddings, private events and festivals. Request a tailored quote from Reid Poole.",
+  image: "/images/photos/event-band.jpg",
+});
 
 const fullBandRows = [
   ["Quartet", "$900–$1,600+"],
@@ -133,7 +128,7 @@ export default function PricingPage() {
                   private events, and summer concert series.
                 </p>
                 <p>
-                  Lineups may feature Poole and the Gang, Reid Poole and the
+                  Lineups may feature Poole & The Gang, Reid Poole and the
                   Night Owls, the Reid Poole Quintet, or a custom ensemble. A
                   $100 booking fee may apply to quartets and larger groups.
                 </p>

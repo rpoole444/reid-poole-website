@@ -1,7 +1,10 @@
 import nodemailer from "nodemailer";
+import { createHash } from "node:crypto";
 
 export const runtime = "nodejs";
 
+const recent = new Map<string, { expires: number; pending: boolean }>();
+const WINDOW_MS = 10 * 60 * 1000;
 const bookingRecipient = "poole.reid@gmail.com";
 
 const serviceOptions = new Set([
@@ -257,11 +260,14 @@ export async function POST(request: Request) {
 
   let body: unknown;
   try {
-    body = await request.json();
+    const raw = await request.text();
+    if (raw.length > 20000) return Response.json({ error: "Inquiry is too long." }, { status: 413 });
+    body = JSON.parse(raw);
   } catch {
     return Response.json({ error: "Invalid request body." }, { status: 400 });
   }
 
+  if (body && typeof body === "object" && "website" in body && clean(body.website, 200)) return Response.json({ ok: true });
   const inquiry = parseInquiry(body);
   if (!inquiry) {
     return Response.json(
@@ -285,6 +291,14 @@ export async function POST(request: Request) {
     );
   }
 
+  const now = Date.now();
+  for (const [key, entry] of recent) if (entry.expires <= now) recent.delete(key);
+  const fingerprint = createHash("sha256").update(JSON.stringify(inquiry)).digest("hex");
+  const existing = recent.get(fingerprint);
+  if (existing) return existing.pending ? Response.json({ error: "Your inquiry is already being sent. Please wait a moment." }, { status: 409 }) : Response.json({ ok: true });
+  if (recent.size >= 1000) return Response.json({ error: "Please try again in a few minutes." }, { status: 429 });
+  recent.set(fingerprint, { expires: now + WINDOW_MS, pending: true });
+
   const transporter = nodemailer.createTransport({
     service: "gmail",
     auth: { user: username, pass: password },
@@ -301,17 +315,24 @@ export async function POST(request: Request) {
       ...adminEmail,
     });
 
-    await transporter.sendMail({
+    recent.set(fingerprint, { expires: Date.now() + WINDOW_MS, pending: false });
+    try {
+      await transporter.sendMail({
       from: `"Reid Poole" <${username}>`,
       to: inquiry.email,
       replyTo: process.env.BOOKING_EMAIL_TO || bookingRecipient,
       subject: "Reid Poole received your inquiry",
       ...confirmationEmail,
     });
+    } catch {
+      // The admin inquiry already arrived; a failed receipt must not prompt a duplicate submission.
+      console.error("Booking confirmation receipt failed.");
+    }
 
     return Response.json({ ok: true });
   } catch (error) {
-    console.error("Unable to send booking inquiry.", error);
+    recent.delete(fingerprint);
+    console.error("Unable to send booking inquiry.", error instanceof Error ? error.name : "Unknown error");
     return Response.json(
       { error: "Your inquiry could not be sent. Please try again." },
       { status: 502 },

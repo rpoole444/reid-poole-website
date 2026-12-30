@@ -15,7 +15,7 @@ const serviceOptions = [
   "Other",
 ];
 
-export function BookingForm({ defaultService = "" }: { defaultService?: string }) {
+export function BookingForm({ defaultService = "", band }: { defaultService?: string; band?: string }) {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
     "idle",
   );
@@ -25,6 +25,7 @@ export function BookingForm({ defaultService = "" }: { defaultService?: string }
     event.preventDefault();
     const form = event.currentTarget;
     const data = Object.fromEntries(new FormData(form));
+    if (band) data.details = `Interested in: ${band}\n\n${data.details}`;
     setStatus("sending");
     setErrorMessage("");
 
@@ -42,7 +43,6 @@ export function BookingForm({ defaultService = "" }: { defaultService?: string }
 
       track("booking_inquiry_submitted", {
         service: String(data.service || "unknown"),
-        budget: String(data.budget || "not provided"),
         hasDate: Boolean(data.date),
         hasLocation: Boolean(data.location),
         hasPhone: Boolean(data.phone),
@@ -75,6 +75,7 @@ export function BookingForm({ defaultService = "" }: { defaultService?: string }
           tabIndex={-1}
         />
       </div>
+      {band && <p className="form-field-wide">Interested in <strong>{band}</strong></p>}
       <div className="form-field form-field-wide">
         <label htmlFor="service">What can I help with?</label>
         <select id="service" name="service" required defaultValue={defaultService}>
@@ -89,7 +90,7 @@ export function BookingForm({ defaultService = "" }: { defaultService?: string }
 
       <div className="form-field">
         <label htmlFor="name">Your name</label>
-        <input id="name" name="name" autoComplete="name" required />
+        <input id="name" name="name" autoComplete="name" minLength={2} maxLength={100} required />
       </div>
       <div className="form-field">
         <label htmlFor="email">Email</label>
@@ -137,7 +138,9 @@ export function BookingForm({ defaultService = "" }: { defaultService?: string }
           id="details"
           name="details"
           required
-          rows={7}
+          minLength={10}
+          maxLength={5000}
+          rows={5}
           placeholder="What are you planning, what should it feel like, and what would make it a success?"
         />
       </div>
@@ -158,8 +161,7 @@ export function BookingForm({ defaultService = "" }: { defaultService?: string }
       </div>
       {status === "sent" && (
         <p className="form-status form-status-success form-field-wide" role="status">
-          Thanks. Your inquiry was sent successfully, and a confirmation email
-          is on its way.
+          Thanks. Your inquiry was sent successfully. Reid will be in touch.
         </p>
       )}
       {status === "error" && (

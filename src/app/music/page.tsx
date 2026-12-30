@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import {
   PhotoLibrary,
@@ -6,6 +7,7 @@ import {
 } from "@/components/media-gallery";
 
 const musicProjects = [
+  { title: "Poole & The Gang", description: "Original New Orleans funk and R&B.", href: "/bands/poole-and-the-gang" },
   {
     title: "New Orleans Big Beat",
     description: "New Orleans spirit, assembled in Colorado.",
@@ -19,27 +21,21 @@ const musicProjects = [
   {
     title: "Reid Poole & The Night Owls",
     description: "Late-night swing and timeless songs.",
-    href: "/pricing#full-band",
+    href: "/bands/night-owls",
   },
   {
     title: "Reid Poole Quintet",
     description: "Modern jazz, improvisation, and original voices.",
-    href: "/pricing#full-band",
+    href: "/bands/quintet",
   },
 ];
 
-export const metadata = {
-  title: "Music",
-  description:
-    "Listen to and explore the musical projects of trumpeter and bandleader Reid Poole.",
-  openGraph: {
-    title: "Music | Reid Poole",
-    description:
-      "Selected recordings, videos, and musical projects from trumpeter and bandleader Reid Poole.",
-    url: "/music",
-    images: ["/images/photos/dba-band.jpg"],
-  },
-};
+export const metadata = pageMetadata({
+  path: "/music",
+  title: "Live Music, Recordings & Videos",
+  description: "Listen to musician Reid Poole’s archive of New Orleans funk, brass band, swing and jazz recordings and performances. Find the right Colorado event band.",
+  image: "/images/photos/dba-band.jpg",
+});
 
 export default function MusicPage() {
   return (
